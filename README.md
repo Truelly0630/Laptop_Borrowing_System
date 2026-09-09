@@ -115,4 +115,4 @@ and accessed in a browser at `http://localhost:5000`.
 
 ## Author
 
-Built by Anne as a learning project focused on software architecture, SOLID principles, and design patterns rather than feature count.
+Built by Luster Truelly Dibakwane as a learning project focused on software architecture, SOLID principles, and design patterns rather than feature count.
