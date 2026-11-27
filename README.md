@@ -1,42 +1,44 @@
 # Laptop Borrowing System
 
-A laptop borrowing and returns management application built in Python, using **Clean Architecture** and the **Repository design pattern**. Students can borrow and return laptops from a shared pool, with business rules enforced at the service layer and data persisted in SQLite.
+A laptop borrowing and returns system built in Python with **Clean Architecture** and the **Repository pattern**. Students can borrow and return laptops from a shared pool. Business rules are enforced in a service layer, and data is stored in SQLite. The system has two interfaces, a command-line menu and a Flask web interface, and both use the same business logic.
 
 ## Features
 
 - View which laptops are currently available
-- Borrow a laptop (with validation)
-- Return a laptop
+- Borrow a laptop
+- Return a laptop (the return message reports how many days overdue it was, if late)
 - Add a new laptop to the pool
-- Clear, descriptive error messages for invalid operations
+- Clear error messages for every invalid operation
 
-## Business Rules
+## Business rules
 
 - A laptop cannot be borrowed if it is already on loan.
-- A student may only hold one active loan at a time.
-- Every loan lasts exactly seven days from the borrow date.
+- A student can only hold one active loan at a time.
+- A loan lasts seven days from the borrow date.
 - Returning a laptop makes it available again immediately.
 
 ## Architecture
 
-This project follows Clean Architecture, with dependencies always pointing inward:
+Dependencies only point inward:
 
 ```
-domain/            → core business objects (Laptop, Student, Loan) — no external dependencies
-application/       → business rules and orchestration (LoanService)
-infrastructure/    → abstract repository interfaces + concrete SQLite implementations
-presentation/      → entry points (command-line interface, and a Flask web interface)
+domain/           core business objects (Laptop, Student, Loan), no outside dependencies
+application/      business rules and orchestration (LoanService)
+infrastructure/   abstract repository interfaces and their SQLite implementations
+presentation/     entry points: command-line interface (main.py) and Flask web app (app.py)
 ```
 
 Key design decisions:
-- **Availability, due dates, and overdue status are always derived, never stored.** A laptop has no `is_available` field — whether it's free is computed by checking for an active loan. This avoids any possibility of stale/inconsistent data.
-- **Business logic depends only on abstractions.** `LoanService` never talks to SQLite directly — it depends on abstract `LaptopRepository`, `StudentRepository`, and `LoanRepository` interfaces (Dependency Inversion Principle), so the persistence layer could be swapped out without touching business logic.
-- **Every domain object validates itself at construction**, raising `ValueError` with a clear message on invalid data (negative IDs, empty required fields, invalid date ordering, etc.).
 
-## Project Structure
+- **Availability is derived, never stored.** A laptop has no `is_available` field. It is available when no active loan exists for it. Due dates and overdue status are also computed from the loan's start date.
+- **Business logic depends on abstractions.** `LoanService` only knows the `LaptopRepository`, `StudentRepository` and `LoanRepository` interfaces, never SQLite. The concrete classes are created in one place, the entry point, and passed in.
+- **Domain objects validate themselves.** Invalid data (negative ids, empty fields, a return date before the start date) raises a `ValueError` with a clear message when the object is created.
+- **The presentation layer only translates.** Both interfaces call the same `LoanService` methods and show any `ValueError` to the user instead of crashing.
+
+## Project structure
 
 ```
-laptop_borrowing/
+Laptop_Borrowing_System/
 ├── domain/
 │   ├── laptop.py
 │   ├── student.py
@@ -44,75 +46,105 @@ laptop_borrowing/
 ├── application/
 │   └── loan_service.py
 ├── infrastructure/
-│   ├── laptop_repository.py          (abstract interface)
-│   ├── student_repository.py         (abstract interface)
-│   ├── loan_repository.py            (abstract interface)
-│   ├── sqlite_laptop_repository.py   (concrete implementation)
-│   ├── sqlite_student_repository.py  (concrete implementation)
-│   ├── sqlite_loan_repository.py     (concrete implementation)
-│   └── database.py                   (schema setup)
+│   ├── laptop_repository.py           abstract interface
+│   ├── student_repository.py          abstract interface
+│   ├── loan_repository.py             abstract interface
+│   ├── sqlite_laptop_repository.py
+│   ├── sqlite_student_repository.py
+│   ├── sqlite_loan_repository.py
+│   └── database.py                    connection and schema setup
 └── presentation/
-    ├── main.py                       (command-line interface)
-    ├── app.py                        (Flask web interface — in progress)
-    └── templates/                    (HTML templates for the web interface)
+    ├── main.py                        command-line interface
+    ├── app.py                         Flask web interface
+    ├── templates/                     index, borrow, return, add_laptop (Jinja2)
+    └── static/                        style.css and the home page video
 ```
 
-## Tech Stack
+## Tech stack
 
-- Python 3.12
-- SQLite (via the standard library `sqlite3` module)
-- Flask (web interface)
-- No other external dependencies for the core application
+- Python 3.10 or newer
+- SQLite (standard library `sqlite3`)
+- Flask, with Jinja2 templates, HTML, CSS and a little JavaScript for the web interface
 
-## Getting Started
+## Getting started
 
-### Prerequisites
-- Python 3.10+
-- Flask (`pip install flask`), only needed for the web interface
-
-### Running the command-line interface
-
-From the project root:
+### Install
 
 ```bash
-python presentation/main.py
+pip install flask
 ```
 
-If you get a `ModuleNotFoundError`, run it with the project root on the Python path instead:
+Flask is only needed for the web interface. The command-line interface uses the standard library alone.
 
-```bash
-PYTHONPATH=. python presentation/main.py
-```
+### Run the web interface
 
-You'll see a menu:
-
-```
-1. View available laptops
-2. Borrow a laptop
-3. Return a laptop
-4. Add a new laptop
-5. Exit
-```
-
-**Note:** there is currently no menu option to register a new student — students are assumed to already exist in the database (added directly, e.g. via a setup script), since the brief did not require student self-registration.
-
-### Running the web interface
-
-*(In progress.)* Once complete, this will be run with:
+From the project root, in **Git Bash**:
 
 ```bash
 PYTHONPATH=. python presentation/app.py
 ```
 
-and accessed in a browser at `http://localhost:5000`.
+In **PowerShell**:
+
+```powershell
+$env:PYTHONPATH = "."
+python presentation/app.py
+```
+
+Then open `http://127.0.0.1:5000` in your browser. Press `Ctrl + C` in the terminal to stop the server.
+
+Pages:
+
+| URL | Purpose |
+|---|---|
+| `/` | Home page |
+| `/add-laptop` | Add a laptop to the pool |
+| `/borrow` | Borrow an available laptop |
+| `/return` | Return a laptop |
+
+### Run the command-line interface
+
+```bash
+PYTHONPATH=. python presentation/main.py
+```
+
+Always run both from the project root, so they use the same `laptop_borrowing.db` file. The database and its tables are created automatically on first run.
+
+## Adding a student
+
+Students are not registered through either interface, because the brief did not require it. A student must exist in the database before they can borrow. To add one, run a short one-off script from the project root:
+
+```python
+from infrastructure.database import setup_database
+from infrastructure.sqlite_student_repository import SqliteStudentRepository
+from domain.student import Student
+
+conn = setup_database("laptop_borrowing.db")
+repo = SqliteStudentRepository(conn)
+
+repo.add(Student(
+    id=1,
+    name="Example Student",
+    course="Computer Science",
+    year_of_study=2,
+    email="student@example.com",
+))
+```
+
+Save it as `add_student.py` in the project root and run `PYTHONPATH=. python add_student.py`. Each student needs a unique id and a unique email.
+
+## Notes
+
+- The home page background video is not stored in the repository. To use your own, put an `.mp4` in `presentation/static/` and update the filename in `presentation/templates/index.html`.
+- The database connection is created with `check_same_thread=False`, because Flask handles requests on separate threads. This suits a local, single-user project. A production system would open a connection per request.
 
 ## Status
 
-- ✅ Domain layer, repository interfaces, SQLite implementations, and service layer — complete and manually tested
-- ✅ Command-line interface — complete and working
-- 🚧 Flask web interface — in progress
-- ⬜ Automated test suite — not yet added
+- Domain, repository interfaces, SQLite implementations and service layer: complete
+- Command-line interface: complete
+- Flask web interface (add, borrow and return pages): complete
+- Automated tests: not yet added, so testing so far has been manual
 
 ## Author
 
-Built by Luster Truelly Dibakwane as a learning project focused on software architecture, SOLID principles, and design patterns rather than feature count.
+Luster Truelly Dibakwane. Built as a learning project focused on architecture, SOLID principles and design patterns.
