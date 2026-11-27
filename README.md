@@ -2,6 +2,10 @@
 
 A laptop borrowing and returns system built in Python with **Clean Architecture** and the **Repository pattern**. Students can borrow and return laptops from a shared pool. Business rules are enforced in a service layer, and data is stored in SQLite. The system has two interfaces, a command-line menu and a Flask web interface, and both use the same business logic.
 
+## Screenshot
+
+Home page of the Laptop Borrowing System(doccuments/homepage.png)
+
 ## Features
 
 - View which laptops are currently available
