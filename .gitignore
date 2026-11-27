@@ -2,3 +2,5 @@ __pycache__/
 *.pyc
 *.db
 .vscode/
+add_student.py
+presentation/static/*.mp4

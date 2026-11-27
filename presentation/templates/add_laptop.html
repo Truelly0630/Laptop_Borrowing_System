@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Add Laptop</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="form-page">
+        <h1>Add a Laptop</h1>
+
+        {% if error %}
+            <p class="message error">{{ error }}</p>
+        {% endif %}
+        {% if success %}
+            <p class="message success">{{ success }}</p>
+        {% endif %}
+
+        <form method="post" action="/add-laptop">
+            <label for="brand">Brand</label>
+            <input type="text" id="brand" name="brand" required>
+
+            <label for="model">Model</label>
+            <input type="text" id="model" name="model" required>
+
+            <label for="serial_number">Serial number</label>
+            <input type="text" id="serial_number" name="serial_number" required>
+
+            <label for="storage_gb">Storage (GB)</label>
+            <input type="number" id="storage_gb" name="storage_gb" min="1" required>
+
+            <button type="submit">Add Laptop</button>
+        </form>
+
+        <a href="/">Back to home</a>
+    </div>
+</body>
+</html>

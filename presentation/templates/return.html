@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Return a Laptop</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="form-page">
+        <h1>Return a Laptop</h1>
+
+        {% if error %}
+            <p class="message error">{{ error }}</p>
+        {% endif %}
+        {% if success %}
+            <p class="message success">{{ success }}</p>
+        {% endif %}
+
+        <form method="post" action="/return">
+            <label for="laptop_id">Laptop ID</label>
+            <input type="number" id="laptop_id" name="laptop_id" min="0" required>
+
+            <button type="submit">Return</button>
+        </form>
+
+        <a href="/">Back to home</a>
+    </div>
+</body>
+</html>

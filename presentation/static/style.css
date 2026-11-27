@@ -1,0 +1,145 @@
+html, body {
+    height: 100%;
+    margin: 0;
+    overflow: hidden;            /* removes the scrollbar */
+}
+
+body {
+    background: linear-gradient(135deg, #5b2fe6, #9b3be8);
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+.container {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;   /* header, video, description */
+    height: 100vh;
+}
+
+header {
+    grid-row: 1;
+}
+
+main {
+    grid-row: 2; 
+    display: flex;
+    justify-content: center;     
+    align-items: center;               
+    overflow: hidden;            
+}
+
+main video {
+    height: 150%;                
+    aspect-ratio: 1 / 1;         
+    object-fit: contain;
+}
+
+.description {
+    grid-row: 3;                 
+    padding: 20px 40px;
+    text-align: center;
+}
+
+header {
+    grid-row: 1;
+    position: relative;          /* lets the button and menu sit in the corner */
+    padding: 20px 40px;
+    text-align: center;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 2.5rem;
+}
+
+header h2 {
+    margin: 8px 0 0;
+    font-weight: normal;
+}
+
+.menu-button {
+    position: absolute;
+    top: 20px;
+    right: 40px;
+    background: none;
+    border: none;
+    color: white;
+    font-size: 2rem;
+    cursor: pointer;
+}
+
+.menu {
+    display: none;               /* hidden until the button is clicked */
+    position: absolute;
+    top: 70px;
+    right: 40px;
+    margin: 0;
+    padding: 10px 0;
+    list-style: none;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    text-align: left;
+    z-index: 10;                 /* keeps the menu above the video */
+}
+
+.menu.open {
+    display: block;              /* shown when JavaScript adds "open" */
+}
+
+.menu a {
+    display: block;
+    padding: 10px 24px;
+    color: #5b2fe6;
+    text-decoration: none;
+}
+
+.menu a:hover {
+    background: #f0eaff;
+}
+
+.form-page {
+    max-width: 420px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+.form-page label {
+    display: block;
+    margin-top: 14px;
+}
+
+.form-page input {
+    width: 100%;
+    padding: 10px;
+    margin-top: 6px;
+    border: none;
+    border-radius: 6px;
+    box-sizing: border-box;
+}
+
+.form-page button {
+    margin-top: 20px;
+    padding: 10px 24px;
+    border: none;
+    border-radius: 6px;
+    background: white;
+    color: #5b2fe6;
+    cursor: pointer;
+}
+
+.form-page a { color: white; }
+.message { padding: 10px; border-radius: 6px; }
+.message.error { background: #ffd6d6; color: #a30000; }
+.message.success { background: #d6ffe0; color: #006b1f; }
+
+.form-page select {
+    width: 100%;
+    padding: 10px;
+    margin-top: 6px;
+    border: none;
+    border-radius: 6px;
+    box-sizing: border-box;
+}

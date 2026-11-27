@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Laptop Borrowing System</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script type="text/javascript"></script>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Laptop Borrowing System</h1>
+            <h2>A Laptop for every need</h2>
+
+            <button class="menu-button" aria-label="Open menu">&#9776;</button>
+        <nav>
+            
+        <ul class="menu">
+            <li><a href ="add-laptop">Add Laptop</a></li>
+            <li><a href ="borrow">Borrow Laptop</a></li>
+            <li><a href ="return">Return Laptop</a></li>
+        </ul>
+        
+        </nav>
+        </header>
+
+        <main>  
+            <video src="{{ url_for('static', filename='5530409-uhd_3840_2160_25fps.mp4') }}" autoplay muted loop playsinline></video>
+        </main>
+
+        <section class="description">
+
+            <h2>What can you do?</h2>
+            <p>You can borrow a laptop and keep it for seven days, after which you must return it. You can also add a laptop that is not already in the system to the pool. Just remember that each student can only hold one laptop at a time, and a laptop that is already on loan can't be borrowed until it comes back.</p>
+        </section>
+
+    </div>
+    <script>
+    const button = document.querySelector('.menu-button');
+    const menu = document.querySelector('.menu');
+
+    button.addEventListener('click', function () {
+        menu.classList.toggle('open');
+    });
+</script>
+</body>
+</html>
